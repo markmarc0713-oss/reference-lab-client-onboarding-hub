@@ -1,0 +1,35 @@
+﻿version: '3.8'
+
+services:
+  ref_lab_db:
+    image: mysql:8.0
+    container_name: ref_lab_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: reference_lab_hub
+    ports:
+      - "3310:3306"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+    networks:
+      - ref_lab_net
+
+  ref_lab_mirth:
+    image: nextgenhealthcare/connect:latest
+    container_name: ref_lab_mirth
+    restart: always
+    depends_on:
+      - ref_lab_db
+    ports:
+      - "8446:8443"
+      - "6681:6681"
+      - "6682:6682"
+    environment:
+      - VMOPTIONS=-Xmx1024m
+    networks:
+      - ref_lab_net
+
+networks:
+  ref_lab_net:
+    driver: bridge
